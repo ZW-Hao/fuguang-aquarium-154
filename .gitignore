@@ -1,0 +1,12 @@
+build-*/
+build/
+*.elf
+*.map
+*.bin
+!firmware/blue-33866-0x0.bin
+__pycache__/
+*.pyc
+*.dSYM/
+.DS_Store
+sdkconfig
+sdkconfig.old

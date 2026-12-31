@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070c16">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>浮光 · 蓝焰斗鱼</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--dim:#99abc3;--bright:#8ec5ff;--edge:#233046;--pad:clamp(16px,4.6vw,26px)}
+body{margin:0;color:#f0f6ff;background:radial-gradient(ellipse at 50% 0,#102039,transparent 62%),#070c16;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
+main{max-width:558px;margin:auto;padding:0 max(14px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-bottom))}
+h1,h2,p,figure{margin:0}
+button,input{font:inherit;color:inherit;min-width:0}
+button{border:none;background:none;padding:0;cursor:pointer;touch-action:manipulation;min-height:42px}
+:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid #bcdaff;outline-offset:3px}
+button:not(:disabled):active{opacity:.68}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.row,header,h1,h2,.label,.link,.badge,footer,.brand{display:flex;align-items:center;gap:8px}
+.row,header,footer{justify-content:space-between}
+header{min-height:68px;padding:max(12px,env(safe-area-inset-top)) 4px 12px;gap:4px}
+.brand{gap:11px}
+.brand h1 svg{width:31px;height:31px;color:#80baff}
+h1{font-weight:650;letter-spacing:2px;font-size:21px}
+.brand span{font-size:13px;color:#bfcee2;border-left:1px solid #34425b;padding-left:12px}
+.badge{font-size:13px;color:#c3cee1;gap:7px}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#f2b372}
+.badge.online:before{background:#64e8bc;box-shadow:0 0 9px #34fab355}
+.sheet{background:linear-gradient(135deg,#111d2f,#0e1726);border:1px solid var(--edge);border-radius:21px;padding:var(--pad)}
+.grid,.settings{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.preview{position:relative;height:clamp(170px,47vw,254px);margin:0 0 8px;isolation:isolate;display:grid;place-items:center;--angle:0deg}
+.aura{position:absolute;inset:-12% 0 -4%;z-index:-1;filter:hue-rotate(var(--angle));background:radial-gradient(ellipse at center,#2964da3d 0,#135fd11f 40%,transparent 71%)}
+.aura:before,.aura:after{content:"";position:absolute;bottom:8%;left:24%;width:52%;height:8%;border-radius:50%;border:1px solid #508be846;background:radial-gradient(ellipse,#609dff33,transparent 68%)}
+.aura:after{left:16%;width:68%;height:14%;bottom:5%;border-color:#558fe71c;background:none}
+.dust{position:absolute;left:15%;top:34%;width:3px;height:3px;border-radius:50%;background:#77c9fc99;box-shadow:30px 64px 1px #8cd8ff69,-16px 24px 2px #357affca,17px -16px 1px #499aff77,212px -23px 2px #85c9ff80,198px 61px 1px #78cfff92,240px 39px 0 #3499ff66,225px 5px 0 #8fc6fd90}
+#fish{display:block;position:absolute;height:82%;max-width:85%;object-fit:contain;top:1.5%;filter:hue-rotate(var(--angle)) drop-shadow(0 6px 16px #3579ff25)}
+#imageError{font-size:14px;color:var(--dim)}
+h2,.label{font-size:17px;font-weight:600;letter-spacing:.025em}
+h2 svg,.label svg{color:var(--bright)}
+.link{font-size:14px;color:var(--bright);gap:5px}
+.link svg{width:16px;height:16px}
+.head{margin:-6px 0 6px}
+#swatches{display:flex;justify-content:space-between;margin:7px -5px 16px}
+#swatches button{display:grid;justify-items:center;gap:9px;flex:1;padding-top:7px;color:#bbcae1;font-size:13px}
+#swatches i{display:block;width:clamp(29px,8.4vw,39px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 20%,#ffffff65,transparent 68%),var(--tone);box-shadow:0 0 0 1px #ffffff26 inset,0 4px 12px #0003}
+#swatches button[aria-pressed=true]{color:#fff}
+#swatches button[aria-pressed=true] i{box-shadow:0 0 0 3px #111b2b,0 0 0 5px var(--tone),0 2px 15px var(--tone)}
+.info,footer,.hint,.caption{color:var(--dim);font-size:13px}
+output{font-variant-numeric:tabular-nums;color:#dbebff;white-space:nowrap}
+.track{position:relative;display:grid;align-items:center;height:42px}
+.track:before{content:"";position:absolute;left:0;right:0;height:9px;border-radius:16px;pointer-events:none}
+.hue{margin:0 0 -8px}
+.hue:before{background:linear-gradient(90deg,#397cff,#8c5bfa 12%,#ec57c1 24%,#ff5764 34%,#fc9c40 44%,#e0c743 54%,#60d456 65%,#3ed8a0 78%,#32cce6 89%,#397cff)}
+input[type=range]{appearance:none;-webkit-appearance:none;position:relative;display:block;width:100%;height:42px;cursor:pointer;background:transparent;margin:0;padding:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;background:#fff;border:4px solid #fff;box-shadow:0 1px 6px #0008,inset 0 0 0 1px #0001;border-radius:50%}
+#hue::-webkit-slider-thumb{background:var(--dot,#3274fe)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:4px solid #fff;border-radius:50%;background:var(--dot,#fff)}
+.net{padding:0 var(--pad)}
+#toggle{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;padding:17px 0;text-align:left}
+#toggle>span{margin-left:auto;display:flex;align-items:center;gap:5px;color:var(--dim);font-size:13px}
+#toggle[aria-expanded=true]>span svg{transform:rotate(180deg)}
+#toggle #network[data-wifi=connected]{color:#69dfb9}
+#network[data-wifi=failed]{color:#ffb48e}
+#config{border-top:1px solid var(--edge);padding:14px 0 var(--pad)}
+#details[data-failed=true],#scanNote[data-warn=true]{color:#ffbd93}
+#scanHead{margin-top:8px}
+#scanNote{font-size:13px;color:var(--dim);margin-bottom:8px}
+#scanNote:empty{display:none}
+#refresh{gap:6px;min-height:44px}
+#nearby{display:grid;max-height:216px;overflow-y:auto;overscroll-behavior:contain;border-radius:12px;background:#0a1424;border:1px solid #253854}
+#nearby:empty{display:none}
+#nearby button{display:flex;align-items:center;gap:10px;min-height:51px;padding:9px 12px;border:1px solid transparent;text-align:left}
+#nearby button+button{border-top-color:#22314a}
+#nearby button[aria-pressed=true]{border:1px solid #5998dc;border-radius:10px;background:#183459;color:#e8f4ff}
+#nearby button[aria-pressed=true]:after{content:"";width:5px;height:11px;border-right:2px solid #9bcaff;border-bottom:2px solid #9bcaff;transform:rotate(45deg);margin:-3px 3px 0 0;flex-shrink:0}
+#nearby button:disabled{opacity:.65}
+#nearby button bdi{flex:1;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.35}
+#nearby small{flex-shrink:0;font-size:12px;color:#a7bfdb}
+#nearby [data-bars="1"] small{color:#ffc389}
+.bars{display:flex;align-items:end;gap:2px;flex-shrink:0}
+.bars i{width:3px;background:#86bffb;border-radius:1px;height:5px}
+.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:14px}
+[data-bars="1"] .bars i:not(:first-child),[data-bars="2"] .bars i:last-child{background:#3b4e6a}
+#details{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin-bottom:12px;color:#c2dbfa}
+label.caption{display:block;margin:13px 0 6px}
+.field{display:block;width:100%;padding:11px 12px;border-radius:10px;border:1px solid #304463;background:#0a1220;font-size:16px}
+.field::placeholder{color:#7f93b1}
+.action{display:flex;align-items:center;gap:17px;margin-top:15px}
+.primary{flex:1;padding:11px;background:#91c3ff;color:#061d3e;font-weight:600;border-radius:12px}
+#forget{color:#ffb9a5}
+.hint{margin-top:9px;line-height:1.65}
+footer{padding:16px 6px 0;flex-wrap:wrap;font-size:12px;gap:4px}
+#ap{overflow-wrap:anywhere}
+#notice{padding:10px 15px;border-radius:12px;border:1px solid #915e46;background:#3a2826;color:#ffdcc6;font-size:14px;overflow-wrap:anywhere;position:sticky;top:8px;z-index:2;gap:16px}
+#retry{flex-shrink:0;color:white}
+#notice[hidden]+.grid{margin-top:0}
+#notice:not([hidden])+.grid{margin-top:12px}
+#feedback{color:#a7d6ff;min-height:1.35em;font-size:13px}
+@media(min-width:870px){
+ main{max-width:996px;padding:3vh 32px 36px}
+ header{min-height:90px}
+ .grid{grid-template-columns:1.14fr 1fr;gap:32px;align-items:start}
+ .settings{gap:17px;padding-top:17px}
+ .preview{height:336px;margin-bottom:15px}
+ #fish{height:78%;top:5%}
+ .dust{left:26%}
+ footer{margin-top:18px;border-top:1px solid var(--edge)}
+ #swatches{margin-block:14px 21px}
+ #toggle{padding:24px 0}
+}
+@media(max-width:355px){.brand span{padding-left:8px}.brand{gap:7px}.dust{left:9%}.grid,.settings{gap:10px}main{padding-inline:10px}}
+
+.grid>*{min-width:0}
+#swatches button[aria-pressed=true] i{position:relative}
+#swatches button[aria-pressed=true] i:after{content:"";display:block;width:28%;height:47%;border:solid white;border-width:0 2px 2px 0;transform:rotate(45deg);position:absolute;top:18%;left:34%;filter:drop-shadow(0 1px 1px #14223988)}
+#mode{font-size:13px;display:flex;align-items:center;gap:7px;justify-content:center;margin:0}
+#mode strong{font-weight:550;letter-spacing:1px;color:#d4eaff}
+#mode span{font-size:12px;color:var(--dim)}
+.preview{margin:0}
+#degrees{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+#feedback{text-align:center;color:#89e0be}
+#feedback[data-state="unsaved"]{color:#ffc287}
+.caption{font-size:14px;line-height:1.5}
+#details,.hint{overflow-wrap:anywhere}
+#config{padding-top:15px}
+#homeAddr{background:#0a1427;border:1px solid #283953;border-radius:12px;padding:12px 14px;color:#bcdafe;overflow-wrap:anywhere}
+#address{display:block;color:#eef6ff;font:600 16px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;margin-top:4px}
+#logout{font-size:14px;color:#a5d5ff}
+.primary:disabled{opacity:.5}
+#reset,#toggle,#logout{min-height:44px}
+#notice{padding:8px 14px}
+#notice:not([hidden]){display:flex}
+#notice button{padding-inline:5px}
+#network{font-size:13px;min-width:max-content}
+@media(max-width:355px){.brand span,h1{letter-spacing:0}#toggle{gap:4px}#swatches button{font-size:12px}.dust{display:none}#feedback{font-size:12px}}
+@media(min-width:870px){.settings{padding-top:30px}.grid{padding-top:16px}.preview{height:300px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><h1><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 18Q12 6 27 14L33 9L29 18L33 27L26 22Q12 29 3 18Z"/><path d="M4 18Q13 23 21 16Q25 13 29 18M13 12Q16 6 23 6M11 23Q17 29 23 28"/><circle cx="10" cy="16" r=".8"/></svg>浮光</h1><span>斗鱼换色</span></div>
+ <span class="badge" id="status" role="status">连接中</span>
+</header>
+<div class="row" id="notice" hidden><span id="error" role="alert"></span><button id="retry">重试</button></div>
+<div class="grid">
+ <div>
+  <figure class="preview" id="preview">
+   <div class="aura"><i class="dust"></i></div>
+   <img id="fish" src="/fish.png" alt="斗鱼颜色预览">
+   <p id="imageError" hidden>预览暂不可用</p>
+  </figure>
+  <p id="mode"><strong id="name">蓝焰</strong><span>· 颜色预览</span></p>
+ </div>
+ <div class="settings">
+  <section class="sheet">
+   <div class="row head">
+    <h2>斗鱼颜色</h2>
+    <button class="link" id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>还原蓝焰</button>
+   </div>
+   <div id="swatches" role="group" aria-label="预设颜色"></div>
+   <div class="row info"><label for="hue">自定义色相</label><span id="feedback" role="status"></span><output for="hue" id="degrees">—</output></div>
+   <div class="track hue"><input id="hue" type="range" min="0" max="359" step="1" value="0" disabled></div>
+  </section>
+  <section class="sheet net">
+   <button id="toggle" aria-expanded="false" aria-controls="config">
+    <strong class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16"/><circle cx="12" cy="19" r=".9"/></svg>家庭 Wi-Fi</strong>
+    <span><span id="network">读取中</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+   </button>
+   <div id="config" hidden>
+    <p id="details" role="status"></p>
+    <div id="homeAddr" hidden><span class="caption">手机与设备同网时的地址</span><span id="address"></span></div>
+    <p class="hint" id="how"></p>
+    <form id="join" hidden autocomplete="off" novalidate>
+     <div class="row" id="scanHead">
+      <strong class="caption">附近的 2.4 GHz 网络</strong>
+      <button class="link" type="button" id="refresh" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M4 9a8 8 0 0 1 15-1l1 2M20 15a8 8 0 0 1-15 1l-1-2"/></svg><span id="refreshText">刷新</span></button>
+     </div>
+     <p id="scanNote" role="status"></p>
+     <div id="nearby" role="group" aria-label="选择 Wi-Fi 网络"></div>
+     <p class="hint">鱼缸无法连接纯 5 GHz 网络。隐藏网络可手动填写名称。</p>
+     <label class="caption" for="ssid">Wi-Fi 名称</label>
+     <input class="field" id="ssid" placeholder="点选上方网络或手动输入" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false" autocorrect="off" disabled>
+     <label class="caption" for="password">家庭 Wi-Fi 密码</label>
+     <input class="field" id="password" type="password" autocomplete="new-password" maxlength="63" placeholder="输入家里路由器的密码" disabled>
+     <div class="action"><button type="submit" id="connect" class="primary" disabled>保存并连接</button><button type="button" id="forget" hidden disabled>忘记网络</button></div>
+     <p class="hint">请勿误填浮光热点密码。更换网络会取消原有配对，连接过程中热点可能短暂断开。</p>
+    </form>
+    <button id="logout" hidden disabled>取消此浏览器的配对</button>
+   </div>
+  </section>
+ </div>
+</div>
+<footer><span id="ap">浮光 · 蓝焰</span><span id="modeHint">仅在本地控制</span></footer>
+</main>
+<script>
+// SPDX-License-Identifier: MIT
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[[0,'蓝焰','#367bff'],[45,'紫晶','#9e60ef'],[100,'绯樱','#ee538a'],
+               [160,'琥珀','#ff9b42'],[260,'翡翠','#37ce88'],[316,'冰川','#32cce4']];
+const wifiText={off:'未配置',connecting:'连接中',connected:'已连接',failed:'连接失败'};
+let device,online=false,locked=false,editing=false,issue='',current=0;
+let revision=0,saved=0,busy=0,queued=false,saveTimer,pollTimer;
+let chain=Promise.resolve();
+let scanId=0,scanning=false,autoScan=false;
+for(const [value,name,tone] of presets){
+  const b=document.createElement('button');
+  b.type='button';b.disabled=true;b.dataset.hue=value;
+  b.style.setProperty('--tone',tone);
+  b.append(document.createElement('i'),name);
+  b.onclick=()=>change(value);
+  $('swatches').appendChild(b);
+}
+function pictureError(){$('fish').hidden=true;$('imageError').hidden=false}
+$('fish').onerror=pictureError;
+if($('fish').complete&&!$('fish').naturalWidth)pictureError();
+function feedback(text,unsaved=false){
+  $('feedback').textContent=text;
+  $('feedback').dataset.state=unsaved?'unsaved':'';
+}
+function problem(type,message=''){
+  issue=type;
+  $('notice').hidden=!message;
+  $('error').textContent=message;
+  $('retry').textContent=type==='action'?'知道了':type==='pair'?'重新配对':'重试';
+}
+function controls(){
+  const ready=online&&!locked&&!!device;
+  for(const el of [$('hue'),$('reset'),...$('swatches').children])el.disabled=!ready;
+  for(const id of ['ssid','password','connect','forget'])$(id).disabled=!ready||device.lan;
+  $('logout').disabled=!ready||!device.lan;
+  const ap=ready&&!device.lan;
+  $('refresh').disabled=!ap||scanning||device.wifi==='connecting';
+  for(const row of $('nearby').children){
+    row.disabled=!ap||scanning||row.dataset.supported!=='true';
+    row.setAttribute('aria-pressed',!row.disabled&&row.dataset.ssid===$('ssid').value);
+  }
+}
+function paint(){
+  $('preview').style.setProperty('--angle',current+'deg');
+  $('hue').value=current;
+  $('hue').style.setProperty('--dot','hsl('+((current+218)%360)+' 92% 60%)');
+  $('degrees').textContent=current+'°';
+  $('name').textContent=presets.find(p=>p[0]===current)?.[1]||'自定义';
+  for(const b of $('swatches').children)b.setAttribute('aria-pressed',Number(b.dataset.hue)===current);
+}
+function render(s){
+  device=s;online=true;
+  $('status').textContent=s.lan?'家庭网络':'热点直连';
+  $('status').classList.add('online');
+  $('ap').textContent=s.lan?'家庭网络 · '+s.ip:'热点 · '+s.ap;
+  $('modeHint').textContent=s.lan?'已配对此浏览器':'192.168.4.1';
+  $('network').textContent=wifiText[s.wifi];$('network').dataset.wifi=s.wifi;
+  const failure=s.wifi==='failed';
+  $('details').dataset.failed=failure;
+  const why=typeof s.reason==='string'&&s.reason?s.reason:'请检查家庭 Wi-Fi 密码、路由器频段和信号。';
+  $('details').textContent=s.ssid?s.ssid+' · '+wifiText[s.wifi]+(failure?'。'+why:''):'选择家里的 Wi-Fi，连接后就能在同一网络换色。';
+  const conflict=s.ip==='192.168.4.1';
+  $('homeAddr').hidden=s.wifi!=='connected'||!s.ip||conflict;
+  $('address').textContent=s.ip?'http://'+s.ip+'/':'';
+  $('how').textContent=conflict?'家庭地址与热点地址相同，请继续用设备热点控制，或更换家庭网络。':s.lan?'可收藏上方地址。更换家庭网络时，短按设备 ＋ 键显示家庭连接码，再按一次切到热点码，连入热点后打开 http://192.168.4.1。':
+    s.wifi==='connected'?'手机切回同一个家庭 Wi-Fi，短按设备 ＋ 键，扫码配对或打开上方地址输入 PIN。配对后可收藏该地址。':
+    s.wifi==='connecting'?'正在连接，请稍候。断开时可重新连接浮光热点。':'';
+  $('how').hidden=!$('how').textContent;
+  $('join').hidden=s.lan;$('logout').hidden=!s.lan;
+  if(s.lan||!editing)$('ssid').value=s.lan?'':s.ssid;
+  if(s.lan||s.wifi==='connecting'){
+    stopScan();
+    if(s.lan){$('nearby').replaceChildren();editing=false;autoScan=false}
+  }
+  $('forget').hidden=s.lan||!s.ssid;
+  if(s.lan)$('password').value='';
+  if(issue==='offline'||issue==='pair')problem('');
+  if(revision===saved){
+    const savedHere=current===s.hue&&$('feedback').textContent==='已保存';
+    current=s.hue;paint();
+    if(!savedHere)feedback('已同步');
+  }else if(!issue&&!queued&&!saveTimer){
+    problem('save','当前预览尚未保存，请确认后重试。');
+  }
+  controls();
+  maybeScan();
+}
+function valid(s){
+  return s&&typeof s.token==='string'&&s.token.length>0&&typeof s.lan==='boolean'&&
+    ['ap','ssid','ip'].every(k=>typeof s[k]==='string')&&
+    Object.prototype.hasOwnProperty.call(wifiText,s.wifi)&&
+    Number.isInteger(s.hue)&&s.hue>=0&&s.hue<=359;
+}
+async function request(path,payload){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    const opts={cache:'no-store',credentials:'same-origin',redirect:'error',signal:ctrl.signal};
+    if(payload!==undefined){
+      opts.method='POST';
+      opts.headers={'Content-Type':'application/json','X-FG-Token':device.token};
+      opts.body=JSON.stringify(payload);
+    }
+    const r=await fetch('/api/'+path,opts);
+    const s=await r.json();
+    if(!r.ok){
+      let msg=typeof s?.error==='string'?s.error:'请求失败，请重试。';
+      if(payload?.password)msg=msg.split(payload.password).join('••••');
+      throw Object.assign(new Error(msg),{status:r.status});
+    }
+    if(path==='scan'){
+      if(!['scanning','ready'].includes(s?.status)||!Array.isArray(s.networks)||!s.networks.every(n=>
+        typeof n?.ssid==='string'&&n.ssid.trim()&&typeof n.secure==='boolean'&&
+        typeof n.supported==='boolean'&&Number.isInteger(n.rssi))){
+        throw Object.assign(new Error('网络列表无效，请刷新。'),{status:502});
+      }
+    }else if(path==='logout'?s?.ok!==true:!valid(s))throw Error();
+    return s;
+  }catch(e){
+    if(!e.status||path==='state'||e.status===401||e.status===403){
+      online=false;
+      $('status').classList.remove('online');
+      $('status').textContent=e.status===401?'配对已失效':'连接中断';
+      $('homeAddr').hidden=true;$('details').textContent='设备状态待确认。';
+      $('network').textContent='状态未知';$('network').dataset.wifi='';
+      $('password').value='';
+      controls();
+      throw Object.assign(new Error(e.status?e.message:'无法确认设备状态。请检查手机与浮光的网络连接。'),{pair:e.status===401});
+    }
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+// All writes and polls share one lane. Never repeat an uncertain write in the background.
+function serialize(work){
+  ++busy;
+  const result=chain.then(work);
+  chain=result.catch(()=>{}).finally(()=>{--busy;schedule()});
+  return result;
+}
+function schedule(){
+  clearTimeout(pollTimer);
+  if(issue!=='pair')pollTimer=setTimeout(poll,!online?3800:device.wifi==='connecting'?1600:11000);
+}
+function poll(){
+  if(busy||document.hidden){schedule();return}
+  serialize(async()=>{
+    try{render(await request('state'))}
+    catch(e){problem(e.pair?'pair':'offline',e.message)}
+  });
+}
+function persist(){
+  clearTimeout(saveTimer);saveTimer=0;
+  if(queued||!online||saved===revision)return;
+  queued=true;
+  serialize(async()=>{
+    queued=false;
+    if(!online||saved===revision)return;
+    const rev=revision,hue=current;
+    try{
+      const s=await request('light',{hue});
+      if(s.hue!==hue)throw Error('设备未确认该颜色。');
+      saved=rev;
+      if(issue==='save')problem('');
+      render(s);
+      if(saved===revision)feedback('已保存');
+    }catch(e){
+      clearTimeout(saveTimer);saveTimer=0;
+      feedback('未保存',true);
+      problem(e.pair?'pair':online?'save':'offline',e.message);
+    }
+  });
+}
+function change(hue){
+  if(!online||locked)return;
+  current=hue;++revision;
+  if(issue==='save'||issue==='action')problem('');
+  paint();feedback('保存中…');
+  clearTimeout(saveTimer);saveTimer=setTimeout(persist,240);
+}
+$('hue').oninput=e=>change(+e.target.value);
+$('reset').onclick=()=>change(0);
+$('retry').onclick=()=>{
+  if(issue==='action')problem('');
+  else if(issue==='pair')location.replace('/');
+  else if(online&&revision!==saved)persist();
+  else poll();
+};
+async function action(path,payload){
+  if(!online||locked)return;
+  if(revision!==saved){
+    problem('save','请先保存当前颜色，再设置网络。');return;
+  }
+  stopScan();autoScan=false;
+  locked=true;controls();problem('');
+  try{
+    await serialize(async()=>{
+      if(!online)throw Error('设备离线，请重新连接。');
+      const s=await request(path,payload);
+      if(path==='logout'){online=false;location.replace('/');return}
+      editing=false;render(s);
+    });
+  }catch(e){problem(e.pair?'pair':online?'action':'offline',e.message)}
+  finally{locked=false;controls();maybeScan()}
+}
+function scanNote(text,warn=false){
+  $('scanNote').textContent=text;$('scanNote').dataset.warn=warn;
+}
+function stopScan(){
+  ++scanId;scanning=false;
+  $('refreshText').textContent='刷新';
+  scanNote('');
+}
+function showNetworks(networks){
+  const rows=document.createDocumentFragment();
+  for(const n of networks){
+    const row=document.createElement('button');
+    const bars=n.rssi>=-60?3:n.rssi>=-74?2:1;
+    row.type='button';
+    row.dataset.bars=bars;row.dataset.ssid=n.ssid;row.dataset.supported=n.supported;
+    const meter=document.createElement('span'),name=document.createElement('bdi'),info=document.createElement('small');
+    meter.className='bars';meter.setAttribute('aria-hidden','true');
+    for(let i=0;i<3;i++)meter.appendChild(document.createElement('i'));
+    name.textContent=n.ssid;
+    info.textContent=n.supported?['','信号弱','信号中','信号强'][bars]:n.secure?'暂不支持':'开放网络';
+    row.append(meter,name,info);
+    row.onclick=()=>{
+      if(row.disabled||device.lan||!n.supported)return;
+      if($('ssid').value!==n.ssid)$('password').value='';
+      $('ssid').value=n.ssid;
+      editing=true;controls();
+      if(issue==='action')problem('');
+      $('password').focus();
+    };
+    rows.appendChild(row);
+  }
+  $('nearby').replaceChildren(rows);
+  scanNote(!networks.length?'未搜到网络，请靠近路由器后刷新。':
+    networks.some(n=>!n.supported)?'仅支持使用个人密码的 WPA2 / WPA3 网络。':'');
+}
+function maybeScan(){
+  if(!autoScan||!online||locked||device.lan||$('config').hidden)return;
+  if(device.wifi==='connecting'){scanNote('连接结束后再搜索附近网络。');return}
+  autoScan=false;search();
+}
+async function search(){
+  if($('refresh').disabled||$('config').hidden)return;
+  const id=++scanId;
+  scanning=true;
+  $('refreshText').textContent='搜索中';
+  scanNote('正在查找附近的 Wi-Fi…');
+  controls();
+  try{
+    for(let i=0;i<17;i++){
+      if(i)await new Promise(resolve=>setTimeout(resolve,600));
+      if(id!==scanId)return;
+      const response=await serialize(()=>{
+        if(id!==scanId)return;
+        if(!online)throw Error('请重新连接浮光热点。');
+        return request('scan',i?{poll:true}:{});
+      });
+      if(id!==scanId)return;
+      if(response.status==='ready'){showNetworks(response.networks);return}
+    }
+    scanNote('搜索超时，请刷新或手动输入网络名称。',true);
+  }catch(e){
+    if(id!==scanId)return;
+    if(!online)problem(e.pair?'pair':'offline',e.message);
+    scanNote(e.message||'搜索失败，请刷新。',true);
+  }finally{
+    if(id===scanId){
+      scanning=false;$('refreshText').textContent='刷新';controls();
+    }
+  }
+}
+$('refresh').onclick=search;
+$('toggle').onclick=()=>{
+  $('config').hidden=!$('config').hidden;
+  $('toggle').setAttribute('aria-expanded',!$('config').hidden);
+  autoScan=!$('config').hidden&&!device?.lan;
+  if($('config').hidden){
+    $('password').value='';stopScan();$('nearby').replaceChildren();controls();
+  }else maybeScan();
+};
+$('ssid').oninput=()=>{editing=true;$('password').value='';controls()};
+$('join').onsubmit=e=>{
+  e.preventDefault();
+  if(!online||locked||device.lan)return;
+  const ssid=$('ssid').value,password=$('password').value;
+  const bytes=s=>new TextEncoder().encode(s).length;
+  if(!ssid.trim()||bytes(ssid)>32||ssid===device.ap){
+    problem('action','请填写正确的家庭网络名称，最多 32 字节。');$('ssid').focus();return;
+  }
+  if(bytes(password)<8||bytes(password)>63){
+    problem('action','网络密码应为 8–63 字节。');$('password').focus();return;
+  }
+  if(revision!==saved){problem('save','请先保存当前颜色，再设置网络。');return}
+  $('password').value='';
+  action('wifi',{ssid,password});
+};
+$('forget').onclick=()=>{
+  if(!device?.lan&&confirm('忘记家庭网络并取消所有家庭配对？浮光热点仍可用。')){
+    $('password').value='';action('forget',{});
+  }
+};
+$('logout').onclick=()=>{
+  if(device?.lan&&confirm('取消此浏览器的配对？下次访问需要重新扫码。'))action('logout',{});
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)$('password').value='';else poll();
+});
+window.addEventListener('pagehide',()=>{$('password').value=''});
+poll();
+</script>
+</body>
+</html>

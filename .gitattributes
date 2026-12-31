@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.fgs binary
+*.bin binary
+*.png binary
+*.mp4 binary
+licenses/*.txt -text

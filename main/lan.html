@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f1d">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>浮光 · 家庭网络配对</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 50% 5%,#132f51,transparent 62%),#070d18;color:#ecf5ff;font:15px/1.65 system-ui,"PingFang SC",sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:min(100%,400px);min-width:0}
+header{text-align:center;margin-bottom:24px}
+svg{color:#88d6ff;display:block;margin:0 auto 10px;filter:drop-shadow(0 0 15px #409dffaa)}
+b{color:#8edafa;font-size:14px;letter-spacing:.14em}
+h1{font-size:27px;letter-spacing:.04em;line-height:1.35;margin:8px 0}
+p{margin:0;color:#b2c9e1}
+form{border:1px solid #2d435e;background:linear-gradient(135deg,#15263cf7,#0e192a);padding:clamp(16px,5vw,24px);border-radius:23px}
+label{font-size:17px;font-weight:600}
+input,button{width:100%;display:block;border:1px solid #375376;border-radius:13px;font:inherit;color:inherit}
+input{margin:12px 0 14px;background:#081422;text-align:center;font-size:clamp(22px,6vw,28px);font-weight:600;line-height:1.5;letter-spacing:.23em;padding:10px 0 10px .23em;font-variant-numeric:tabular-nums}
+input::placeholder{color:#6984a2}
+input:focus{outline:2px solid #8cc5ff;outline-offset:1px}
+button{background:#92c8ff;color:#081d37;font-size:16px;font-weight:600;min-height:49px;cursor:pointer}
+button:disabled{opacity:.55}
+#note{font-size:14px;margin-top:14px}
+#note.bad{color:#ffc79e}
+footer{margin:19px 7px 0;color:#93abc5;font-size:13px}
+#address{font-size:13px;display:block;font-variant-numeric:tabular-nums;color:#abd2ff;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 88 68" width="86" height="67" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" aria-hidden="true">
+<path d="M26 15Q44 1 62 15M34 23Q44 15 54 23" stroke="#67decf"/>
+<path d="M9 46Q26 23 57 39L76 29L70 46L76 62L57 53Q28 69 9 46Z" fill="#1c4d7a"/>
+<path d="M27 34Q36 47 27 57M39 47L50 44"/><circle cx="20" cy="45" r="1.7" fill="currentColor"/></svg>
+<b>浮光 · 家庭网络</b>
+<h1>连接蓝焰斗鱼</h1>
+<p>手机和浮光需连接同一个家庭 Wi-Fi。</p>
+</header>
+<form id="pair" autocomplete="off">
+<label for="pin">设备上的 8 位配对码</label>
+<input id="pin" name="pin" placeholder="00000000" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required autocomplete="off" autocorrect="off" spellcheck="false" disabled>
+<button id="submit" disabled>配对并换色</button>
+<p id="note" role="status">正在检查配对状态…</p>
+</form>
+<footer><span id="address"></span>配对后可收藏此地址，用同一浏览器直接打开。连接使用本地 HTTP，请仅在可信的家庭网络中使用。</footer>
+</main>
+<script>
+// SPDX-License-Identifier: MIT
+'use strict';
+const $=id=>document.getElementById(id);
+const match=/^#p=([0-9]{8})$/.exec(location.hash);
+let scanned=match?match[1]:'';
+if(location.hash)history.replaceState(null,'','/');
+$('address').textContent=location.origin+'/';
+let busy=false;
+function hint(text,bad=false){
+  $('note').textContent=text;
+  $('note').classList.toggle('bad',bad);
+}
+function lock(on){
+  busy=on;$('pin').disabled=on;$('submit').disabled=on;
+}
+async function openPage(pin){
+  if(busy)return;
+  lock(true);
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),8000);
+  const opts={credentials:'same-origin',redirect:'error',cache:'no-store',signal:abort.signal};
+  try{
+    // A Strict cookie may be absent on the navigation but available here.
+    const state=await fetch('/api/state',opts);
+    if(state.ok && (await state.json())?.token){location.replace('/');return}
+    if(state.status!==401)throw Error();
+    if(!pin){
+      hint('短按设备的 ＋ 键显示家庭连接码，输入屏幕上的 8 位 PIN。');
+      return;
+    }
+    hint('正在配对…');
+    const r=await fetch('/api/pair',{...opts,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+    if(r.ok && (await r.json())?.ok===true){
+      const check=await fetch('/api/state',opts);
+      if(check.ok && (await check.json())?.token){location.replace('/');return}
+      hint('浏览器未能保存配对。请允许此网站使用 Cookie，再重新扫码。',true);
+    }else if(r.status===429)hint('尝试次数较多，请稍后重新调出配对码。',true);
+    else if(r.status===403)hint('配对码有误或已失效。请短按设备的 ＋ 键重新调出家庭连接码。',true);
+    else hint('设备暂时无法配对，请稍后重试。',true);
+  }catch{
+    hint('设备没有响应。请确认手机和浮光在同一家庭网络，检查设备地址后重试。',true);
+  }finally{clearTimeout(timer);lock(false)}
+}
+$('pair').onsubmit=e=>{
+  e.preventDefault();
+  const pin=$('pin').value;
+  if(!/^[0-9]{8}$/.test(pin)){hint('请输入完整的 8 位数字。',true);return}
+  $('pin').value='';
+  openPage(pin);
+};
+$('pin').oninput=e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'')};
+openPage(scanned);
+scanned='';
+</script>
+</body>
+</html>
